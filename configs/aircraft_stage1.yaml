@@ -1,0 +1,21 @@
+# SubViT Stage 1 on FGVC-Aircraft: fine-tune the ViT on ATS token sequences whose subdivided
+# patches come from a randomly sampled attention head.
+
+grad_from_block: 10            # fine-tune the last two ViT blocks
+lr: 0.1
+unsupervised_smoothing: 0.5    # SelEx label smoothing of the unsupervised contrastive loss
+
+backbone:
+  emb_dim: 768
+  dynamic_patch_base_size: null  # set from the backbone patch size at runtime
+  debug_vis: false               # save the selected patches of every batch to rp_vis/
+
+patch_embed_config:
+  emb_dim: ${backbone.emb_dim}
+  dynamic_patch_base_size: ${backbone.dynamic_patch_base_size}
+  retina_ratio: 0.02             # K = 2% of the base patches are subdivided
+  scale_factor: 2                # f: every selected patch becomes f x f subtokens
+  selection_method: 'random'     # top-K patches from the CLS attention of a random head (last block)
+  use_mask: true                 # training-time random token masking
+  mask_ratio: 0.0                # fraction of tokens masked in each training sequence
+  drop_offset: 0.2               # biases the masking towards subtokens rather than base tokens

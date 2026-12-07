@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Pretrained weights, third-party code and run outputs
+pretrained_models/
+kmeans_pytorch/
+outputs/
+rp_vis/
+*.pt
+*.pth
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

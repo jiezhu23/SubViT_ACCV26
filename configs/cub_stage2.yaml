@@ -1,0 +1,24 @@
+# SubViT Stage 2 on CUB: freeze the Stage-1 ViT and distill its distance-selected attention
+# map into the lightweight router, which selects the subdivided patches at inference.
+
+region_router_lr: 0.0001             # AdamW learning rate of the router
+stage2_distill_temperature: 0.5      # tau of the map loss
+stage2_map_weight: 1.0
+stage2_rank_weight: 1.0
+stage2_topk_weight: 1.0
+stage2_head_distance: 'euclidean'    # feature-degradation distance used to select the teacher head
+
+backbone:
+  emb_dim: 768
+  dynamic_patch_base_size: null      # set from the backbone patch size at runtime
+  debug_vis: false                   # save the selected patches of every batch to rp_vis/
+
+patch_embed_config:
+  emb_dim: ${backbone.emb_dim}
+  dynamic_patch_base_size: ${backbone.dynamic_patch_base_size}
+  retina_ratio: 0.1                 # K = 10% of the base patches are subdivided
+  scale_factor: 2                    # f: every selected patch becomes f x f subtokens
+  selection_method: 'region_router'  # top-K patches from the router scores
+  enable_region_router: true
+  region_router_dim: 192             # router hidden dim (768 -> 192)
+  region_router_depth: 3             # number of depthwise residual blocks
